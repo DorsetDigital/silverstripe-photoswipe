@@ -45,8 +45,19 @@ jobs:
       - name: Install optional Schema Manager
         if: matrix.php == '8.4' && matrix.elemental
         run: composer require --dev --no-interaction dorsetdigital/silverstripe-schema-manager:dev-feature/page-jsonld-internal-request
+      - name: Start test database
+        if: matrix.php == '8.4' && matrix.elemental
+        run: |
+          sudo systemctl start mysql
+          mysql -uroot -proot -e "CREATE DATABASE IF NOT EXISTS photoswipe_test; CREATE USER IF NOT EXISTS 'photoswipe'@'localhost' IDENTIFIED BY 'photoswipe'; GRANT ALL PRIVILEGES ON *.* TO 'photoswipe'@'localhost';"
       - name: Test real Schema Manager integration
         if: matrix.php == '8.4' && matrix.elemental
+        env:
+          SS_DATABASE_CLASS: MySQLDatabase
+          SS_DATABASE_SERVER: localhost
+          SS_DATABASE_USERNAME: photoswipe
+          SS_DATABASE_PASSWORD: photoswipe
+          SS_DATABASE_NAME: photoswipe_test
         run: vendor/bin/phpunit --bootstrap tests/bootstrap.php tests/GallerySchemaTest.php
   frontend:
     runs-on: ubuntu-latest
