@@ -17,7 +17,7 @@ jobs:
         php: ['8.3', '8.4', '8.5']
         elemental: [false, true]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -47,12 +47,12 @@ jobs:
         run: composer require --dev --no-interaction dorsetdigital/silverstripe-schema-manager:dev-feature/page-jsonld-internal-request
       - name: Test real Schema Manager integration
         if: matrix.php == '8.4' && matrix.elemental
-        run: vendor/bin/phpunit --bootstrap vendor/silverstripe/framework/tests/bootstrap.php tests/GallerySchemaTest.php
+        run: vendor/bin/phpunit --bootstrap tests/bootstrap.php tests/GallerySchemaTest.php
   frontend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
