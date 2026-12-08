@@ -7,16 +7,17 @@ namespace DorsetDigital\SilverstripePhotoswipe\Tests;
 use DorsetDigital\SchemaManager\Model\Schema\ImageGallerySchema;
 use DorsetDigital\SilverstripePhotoswipe\Schema\GallerySchemaBuilder;
 use DorsetDigital\SilverstripePhotoswipe\Elements\GalleryElement;
-use PHPUnit\Framework\TestCase;
+use SilverStripe\Dev\SapphireTest;
 use SilverStripe\CMS\Model\SiteTree;
 
-final class GallerySchemaTest extends TestCase
+final class GallerySchemaTest extends SapphireTest
 {
     protected function setUp(): void
     {
         if (!class_exists(ImageGallerySchema::class)) {
             self::markTestSkipped('Optional Schema Manager is not installed.');
         }
+        parent::setUp();
     }
 
     public function testGalleryIdentifiersAndImageOrder(): void
