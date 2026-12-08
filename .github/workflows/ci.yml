@@ -47,7 +47,7 @@ jobs:
         run: composer require --dev --no-interaction dorsetdigital/silverstripe-schema-manager:dev-feature/page-jsonld-internal-request
       - name: Test real Schema Manager integration
         if: matrix.php == '8.4' && matrix.elemental
-        run: vendor/bin/phpunit --bootstrap vendor/autoload.php tests/GallerySchemaTest.php
+        run: vendor/bin/phpunit --bootstrap vendor/silverstripe/framework/tests/bootstrap.php tests/GallerySchemaTest.php
   frontend:
     runs-on: ubuntu-latest
     steps:
