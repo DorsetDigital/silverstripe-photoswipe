@@ -42,6 +42,12 @@ jobs:
       - run: vendor/bin/phpunit --bootstrap vendor/autoload.php tests
       - name: Static analysis
         run: vendor/bin/phpstan analyse --no-progress --level=0 src/Services
+      - name: Install optional Schema Manager
+        if: matrix.php == '8.4' && matrix.elemental
+        run: composer require --dev --no-interaction dorsetdigital/silverstripe-schema-manager:dev-feature/page-jsonld-internal-request
+      - name: Test real Schema Manager integration
+        if: matrix.php == '8.4' && matrix.elemental
+        run: vendor/bin/phpunit --bootstrap vendor/autoload.php tests/GallerySchemaTest.php
   frontend:
     runs-on: ubuntu-latest
     steps:
