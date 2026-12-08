@@ -17,7 +17,7 @@ jobs:
         php: ['8.3', '8.4', '8.5']
         elemental: [false, true]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -39,14 +39,31 @@ jobs:
       - run: composer update --prefer-dist --no-interaction --no-progress
       - name: PHP syntax
         run: find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
-      - run: vendor/bin/phpunit --bootstrap vendor/autoload.php tests
+      - run: vendor/bin/phpunit --bootstrap vendor/autoload.php tests/OptionalIntegrationTest.php
       - name: Static analysis
         run: vendor/bin/phpstan analyse --no-progress --level=0 src/Services
+      - name: Install optional Schema Manager
+        if: matrix.php == '8.4' && matrix.elemental
+        run: composer require --dev --no-interaction "dorsetdigital/silverstripe-schema-manager:dev-feature/page-jsonld-internal-request as 2.4.0"
+      - name: Start test database
+        if: matrix.php == '8.4' && matrix.elemental
+        run: |
+          sudo systemctl start mysql
+          mysql -uroot -proot -e "CREATE DATABASE IF NOT EXISTS photoswipe_test; CREATE USER IF NOT EXISTS 'photoswipe'@'localhost' IDENTIFIED BY 'photoswipe'; GRANT ALL PRIVILEGES ON *.* TO 'photoswipe'@'localhost';"
+      - name: Test real Schema Manager integration
+        if: matrix.php == '8.4' && matrix.elemental
+        env:
+          SS_DATABASE_CLASS: MySQLDatabase
+          SS_DATABASE_SERVER: localhost
+          SS_DATABASE_USERNAME: photoswipe
+          SS_DATABASE_PASSWORD: photoswipe
+          SS_DATABASE_NAME: photoswipe_test
+        run: vendor/bin/phpunit --bootstrap tests/bootstrap.php tests/GallerySchemaTest.php
   frontend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm

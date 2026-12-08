@@ -2,6 +2,7 @@
 
 namespace DorsetDigital\SilverstripePhotoswipe\Schema;
 
+use DorsetDigital\SchemaManager\Control\SchemaIDs;
 use DorsetDigital\SchemaManager\Model\Schema\ImageGallerySchema;
 use DorsetDigital\SilverstripePhotoswipe\Elements\GalleryElement;
 use DorsetDigital\SilverstripePhotoswipe\Pages\GalleryPage;
@@ -19,14 +20,17 @@ class GallerySchemaBuilder
         }
 
         $schema = self::build(
-            $page->AbsoluteLink(),
+            SchemaIDs::pageURL($page),
             $page->getSortedGalleryImages(),
             $page->Title,
-            $page->MetaDescription ?: null
+            $page->MetaDescription ?: null,
+            'page-' . $page->ID
         );
 
         if ($page instanceof GalleryPage) {
-            $schema->setMainEntityOfPage($page->AbsoluteLink());
+            $schema->setMainEntityOfPage(SchemaIDs::pageURL($page));
+        } else {
+            $schema->setIsPartOfPage(SchemaIDs::pageURL($page));
         }
 
         return $schema;
@@ -39,29 +43,30 @@ class GallerySchemaBuilder
         }
 
         return self::build(
-            $page->AbsoluteLink(),
+            SchemaIDs::pageURL($page),
             $element->getSortedGalleryImages(),
             $element->Title ?: null,
             null,
-            (string) $element->ID
-        );
+            'element-' . $element->ID
+        )->setIsPartOfPage(SchemaIDs::pageURL($page));
     }
 
     private static function build(
         string $pageURL,
         iterable $images,
-        ?string $name = null,
-        ?string $description = null,
-        ?string $identifier = null
+        ?string $name,
+        ?string $description,
+        string $identifier
     ): ImageGallerySchema {
-        $schema = ImageGallerySchema::create($pageURL, $name, $description, $identifier);
+        $schema = ImageGallerySchema::create($identifier, $name, $description)
+            ->setURL($pageURL);
         $firstImage = null;
 
         foreach ($images as $image) {
             $firstImage ??= $image;
 
             $schema->addImage(
-                $image->getAbsoluteURL(),
+                SchemaIDs::publicURL($image->getAbsoluteURL()),
                 $image->Title ?: null,
                 null,
                 $image->getWidth(),
@@ -70,7 +75,7 @@ class GallerySchemaBuilder
         }
 
         if ($firstImage) {
-            $schema->setThumbnail($firstImage->getAbsoluteURL());
+            $schema->setThumbnail(SchemaIDs::publicURL($firstImage->getAbsoluteURL()));
         }
 
         return $schema;
