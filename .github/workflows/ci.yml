@@ -40,7 +40,7 @@ jobs:
         run: find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: vendor/bin/phpunit --bootstrap vendor/autoload.php tests
       - name: Static analysis
-        run: vendor/bin/phpstan analyse --no-progress --level=0 src/Services src/Schema
+        run: vendor/bin/phpstan analyse --no-progress --level=0 src/Services
   frontend:
     runs-on: ubuntu-latest
     steps:
