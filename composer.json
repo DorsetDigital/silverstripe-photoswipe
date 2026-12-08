@@ -20,9 +20,12 @@
     "silverstripe/cms": "^6",
     "bummzack/sortablefile": "^3"
   },
+  "conflict": {
+    "dorsetdigital/silverstripe-schema-manager": "<2.4.0"
+  },
   "suggest": {
     "dnadesign/silverstripe-elemental": "Adds the optional PhotoSwipe gallery Elemental block",
-    "dorsetdigital/silverstripe-schema-manager": "Automatically adds Schema.org ImageGallery structured data for Gallery Pages, page galleries and Elemental gallery blocks"
+    "dorsetdigital/silverstripe-schema-manager": "Version 2.4.0 or later automatically adds Schema.org ImageGallery structured data for Gallery Pages, page galleries and Elemental gallery blocks"
   },
   "autoload": {
     "psr-4": {
